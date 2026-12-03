@@ -1,24 +1,18 @@
 <div class="shelter-page section-padding">
   <div class="container">
-    <!-- HERO HEADER -->
     <header class="module-header">
       <div class="badge-row">
-        <span class="badge badge-success">Red de albergues</span>
-        <span class="badge badge-success">
-          HU07 · PostGIS
-        </span>
+        <span class="badge badge-success">Red de refugios</span>
       </div>
-      <h1 class="hero-title">Directorio de albergues y refugios</h1>
+      <h1 class="hero-title">Directorio de albergues</h1>
       <p class="subtitle">
-        Consulta la capacidad y ocupación en tiempo real de los refugios aliados y apoya su labor mediante donaciones
-        directas.
+        Consulta la capacidad disponible en tiempo real de los albergues aliados y apoya su labor mediante donaciones directas.
       </p>
     </header>
 
-    <!-- ESTADOS DE VISTA (SIGNALS) -->
     @if (isLoading()) {
     <div class="card status-card">
-      <p>Cargando albergues desde PostgreSQL en Docker...</p>
+      <p>Cargando directorio de albergues...</p>
     </div>
     }
 
@@ -29,14 +23,13 @@
         <div class="shelter-card-header">
           <h2 class="shelter-name">{{ albergue.nombre }}</h2>
           <span class="occupancy-badge" [class.badge-danger]="albergue.porcentajeOcupacion >= 90">
-            {{ albergue.porcentajeOcupacion }}% Ocupado
+            {{ albergue.porcentajeOcupacion }}% ocupado
           </span>
         </div>
 
-        <p class="shelter-address">📍 {{ albergue.direccion }}</p>
-        <p class="shelter-phone">📞 {{ albergue.telefono }}</p>
+        <p class="shelter-address">Dirección: {{ albergue.direccion }}</p>
+        <p class="shelter-phone">Teléfono: {{ albergue.telefono }}</p>
 
-        <!-- Barra de capacidad dinámica (HU07) -->
         <div class="capacity-section">
           <div class="capacity-labels">
             <span>Capacidad: <strong>{{ albergue.ocupacionActual }} / {{ albergue.capacidadMax }}</strong></span>
@@ -50,8 +43,8 @@
         </div>
 
         <div class="card-footer">
-          <button class="btn btn-primary btn-block" (click)="abrirDonacion(albergue)">
-            💝 Donar a este Albergue
+          <button type="button" class="btn btn-primary btn-block" (click)="abrirDonacion(albergue)">
+            Donar a este albergue
           </button>
         </div>
       </article>
@@ -59,13 +52,12 @@
     </div>
     }
 
-    <!-- MODAL / FORMULARIO INTERACTIVO DE DONACIÓN -->
     @if (selectedAlbergue(); as albergue) {
     <div class="modal-backdrop" (click)="cerrarDonacion()">
       <div class="card modal-card" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h3>Registrar donación para: <em>{{ albergue.nombre }}</em></h3>
-          <button class="btn-close" (click)="cerrarDonacion()">✕</button>
+          <h3>Registrar donación para {{ albergue.nombre }}</h3>
+          <button type="button" class="btn-close" aria-label="Cerrar modal" (click)="cerrarDonacion()">Cerrar</button>
         </div>
 
         @if (donationSuccess()) {
@@ -82,32 +74,32 @@
 
         <form (ngSubmit)="enviarDonacion()" class="donation-form">
           <div class="form-group">
-            <label for="tipoDonacion" class="form-label">Tipo de donación:</label>
+            <label for="tipoDonacion" class="form-label">Tipo de donación</label>
             <select id="tipoDonacion" [(ngModel)]="donationTipo" name="donationTipo" class="form-control">
-              <option value="MONETARIA">💰 Aporte monetario (S/.)</option>
-              <option value="ALIMENTO">🍖 Alimento balanceado</option>
-              <option value="MEDICINAS">💊 Medicamentos / Triaje</option>
-              <option value="ACCESORIOS">📦 Mantas, camas o accesorios</option>
+              <option value="MONETARIA">Aporte monetario (S/)</option>
+              <option value="ALIMENTO">Alimento balanceado</option>
+              <option value="MEDICINAS">Medicamentos e insumos</option>
+              <option value="ACCESORIOS">Mantas, camas o accesorios</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="montoDonacion" class="form-label">Monto estimado o cantidad (S/.):</label>
-            <input id="montoDonacion" type="number" min="1" [(ngModel)]="donationMonto" name="donationMonto"
-              class="form-control" placeholder="Ej. 50" required />
+            <label for="montoDonacion" class="form-label">Monto estimado o cantidad (S/)</label>
+            <input id="montoDonacion" type="number" min="1" max="100000" step="1" [(ngModel)]="donationMonto"
+              name="donationMonto" class="form-control" placeholder="Ej. 50" required />
           </div>
 
           <div class="form-group">
-            <label for="descDonacion" class="form-label">Descripción o detalle del aporte:</label>
+            <label for="descDonacion" class="form-label">Detalle del aporte (máx. 250 caracteres)</label>
             <textarea id="descDonacion" [(ngModel)]="donationDescripcion" name="donationDescripcion" rows="2"
-              class="form-control" placeholder="Ej. Alimento balanceado, medicinas o insumos veterinarios..." required>
-              </textarea>
+              minlength="5" maxlength="250" class="form-control"
+              placeholder="Ej. Sacos de alimento balanceado o medicamentos veterinarios..." required></textarea>
           </div>
 
           <div class="modal-actions">
-            <button type="button" class="btn btn-secondary" (click)="cerrarDonacion()">Cancelar</button>
+            <button type="button" class="btn btn-outline" (click)="cerrarDonacion()">Cancelar</button>
             <button type="submit" class="btn btn-success" [disabled]="donationLoading()">
-              {{ donationLoading() ? 'Enviando a PostgreSQL...' : 'Confirmar Donación' }}
+              {{ donationLoading() ? 'Registrando...' : 'Confirmar donación' }}
             </button>
           </div>
         </form>

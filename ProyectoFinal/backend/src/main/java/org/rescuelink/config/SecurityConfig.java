@@ -52,6 +52,8 @@ public class SecurityConfig {
                                 "/api/animales/adopcion/**",
                                 "/api/adopciones/postular",
                                 "/api/adopciones/verificar/**",
+                                "/api/adopciones/certificado/**",
+                                "/api/clinica/animales/*/historial",
                                 "/actuator/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
@@ -83,7 +85,16 @@ public class SecurityConfig {
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 
+        // Sondas públicas de monitoreo (/actuator/**): lectura libre desde dashboards locales o externos
+        CorsConfiguration actuatorCors = new CorsConfiguration();
+        actuatorCors.setAllowedOriginPatterns(List.of("*"));
+        actuatorCors.setAllowedMethods(List.of("GET", "OPTIONS"));
+        actuatorCors.setAllowedHeaders(List.of("*"));
+        actuatorCors.setAllowCredentials(false);
+        actuatorCors.setMaxAge(3600L);
+
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/actuator/**", actuatorCors);
         source.registerCorsConfiguration("/**", configuration);
         return source;
     }

@@ -5,6 +5,7 @@ import org.rescuelink.dto.AnimalDtos.AnimalCatalogDto;
 import org.rescuelink.model.Animal;
 import org.rescuelink.model.enums.EstadoAnimal;
 import org.rescuelink.repository.AnimalRepository;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +17,7 @@ public class AnimalService {
 
     private final AnimalRepository animalRepository;
 
+    @Cacheable("catalogoAnimales")
     @Transactional(readOnly = true)
     public List<AnimalCatalogDto> obtenerCatalogoAdopcion() {
         List<Animal> animales = animalRepository.findByEstado(EstadoAnimal.EN_CATALOGO);

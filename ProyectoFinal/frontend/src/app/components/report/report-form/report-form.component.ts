@@ -57,15 +57,24 @@ export class ReportFormComponent {
   });
 
   readonly form: FormGroup = this.fb.group({
-    reporterName: ['', [Validators.required, Validators.minLength(3)]],
+    reporterName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(80)]],
     reporterPhone: ['', [Validators.required, Validators.pattern(/^9\d{8}$/)]],
-    referenceAddress: ['', [Validators.required, Validators.minLength(5)]],
-    conditionDescription: [''],
+    referenceAddress: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(160)]],
+    conditionDescription: ['', [Validators.maxLength(500)]],
     urgencyLevel: ['MEDIA' as UrgencyLevel, [Validators.required]]
   });
 
   get f() {
     return this.form.controls;
+  }
+
+  onPhoneInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digitsOnly = input.value.replace(/\D/g, '').slice(0, 9);
+    if (input.value !== digitsOnly) {
+      input.value = digitsOnly;
+    }
+    this.form.get('reporterPhone')?.setValue(digitsOnly, { emitEvent: false });
   }
 
   onFileSelected(event: Event): void {

@@ -1,21 +1,21 @@
 <form [formGroup]="form" (ngSubmit)="submit()" class="report-form card" novalidate>
   <div class="form-header">
     <h2 class="form-title">Formulario de alerta comunitaria</h2>
-    <p class="form-subtitle">Los reportes son procesados por albergues y voluntarios cercanos en tiempo real.</p>
+    <p class="form-subtitle">Los reportes se asignan automáticamente al albergue y voluntario más cercanos.</p>
   </div>
 
-  <!-- SECCIÓN 1: DATOS DEL REPORTANTE -->
+  <!-- Sección 1: Datos de contacto -->
   <fieldset class="form-section">
     <legend class="section-legend">1. Datos de contacto</legend>
 
     <div class="form-grid">
-      <!-- Nombre -->
       <div class="form-group">
         <label for="reporterName" class="form-label">
           Nombre completo <span class="required">*</span>
         </label>
         <input id="reporterName" type="text" class="form-control" formControlName="reporterName"
-          placeholder="Ej. Juan Pérez" [attr.aria-invalid]="f['reporterName'].touched && f['reporterName'].invalid"
+          minlength="3" maxlength="80" placeholder="Ej. Juan Pérez"
+          [attr.aria-invalid]="f['reporterName'].touched && f['reporterName'].invalid"
           aria-describedby="nameError" />
         @if (f['reporterName'].touched && f['reporterName'].errors) {
         <span id="nameError" class="field-error" role="alert">
@@ -25,42 +25,37 @@
         }
       </div>
 
-      <!-- Celular (9 dígitos peruano) -->
       <div class="form-group">
         <label for="reporterPhone" class="form-label">
-          Número de WhatsApp / Celular <span class="required">*</span>
+          Número de WhatsApp o celular <span class="required">*</span>
         </label>
         <div class="phone-input-wrapper">
-          <span class="phone-prefix">🇵🇪 +51</span>
-          <input id="reporterPhone" type="tel" class="form-control phone-input" formControlName="reporterPhone"
-            placeholder="9XXXXXXXX" maxlength="9"
+          <span class="phone-prefix">+51</span>
+          <input id="reporterPhone" type="tel" inputmode="numeric" class="form-control phone-input"
+            formControlName="reporterPhone" placeholder="987654321" minlength="9" maxlength="9"
+            (input)="onPhoneInput($event)"
             [attr.aria-invalid]="f['reporterPhone'].touched && f['reporterPhone'].invalid"
             aria-describedby="phoneError" />
         </div>
         @if (f['reporterPhone'].touched && f['reporterPhone'].errors) {
         <span id="phoneError" class="field-error" role="alert">
-          @if (f['reporterPhone'].errors['required']) { El número de WhatsApp es obligatorio. }
-          @if (f['reporterPhone'].errors['pattern']) { Ingrese un celular peruano válido de 9 dígitos que inicie con 9.
-          }
+          @if (f['reporterPhone'].errors['required']) { El número de celular es obligatorio. }
+          @if (f['reporterPhone'].errors['pattern']) { Ingresa un celular válido de 9 dígitos que inicie con 9. }
         </span>
         }
       </div>
     </div>
   </fieldset>
 
-  <!-- SECCIÓN 2: UBICACIÓN Y GPS -->
+  <!-- Sección 2: Ubicación -->
   <fieldset class="form-section">
     <legend class="section-legend">2. Ubicación de la emergencia</legend>
 
-    <!-- Caja de Control GPS -->
     <div class="gps-control-card">
       <div class="gps-info">
-        <div class="gps-icon-wrapper">
-          <span class="gps-icon">📍</span>
-        </div>
         <div>
           <h4 class="gps-title">Geolocalización automática</h4>
-          <p class="gps-desc">Permite calcular la distancia al rescatista más cercano.</p>
+          <p class="gps-desc">Calcula la distancia exacta al equipo de rescate más cercano.</p>
         </div>
       </div>
 
@@ -68,29 +63,28 @@
         <button type="button" class="btn btn-outline btn-gps" (click)="onRequestGps.emit()"
           [disabled]="gpsState().status === 'requesting' || isSubmitting()">
           @if (gpsState().status === 'requesting') {
-          <span class="spinner-inline"></span> Obteniendo GPS...
+          <span class="spinner-inline"></span> Obteniendo ubicación...
           } @else if (currentCoordinates()) {
-          🔄 Actualizar mi GPS
+          Actualizar ubicación GPS
           } @else {
-          📍 Usar mi ubicación actual
+          Usar mi ubicación actual
           }
         </button>
       </div>
     </div>
 
-    <!-- Feedback del estado GPS y Mini-Mapa Interactivo -->
     <div class="gps-feedback">
       @if (currentCoordinates(); as coords) {
       <div class="alert alert-success">
-        <span>✅ <strong>Ubicación fijada:</strong> Lat {{ coords.latitude | number:'1.4-4' }}, Lng {{ coords.longitude |
-          number:'1.4-4' }} (Precisión: ±{{ coords.accuracyMeters }}m)</span>
+        <span><strong>Ubicación fijada:</strong> lat {{ coords.latitude | number:'1.4-4' }}, lng {{ coords.longitude |
+          number:'1.4-4' }} (precisión ±{{ coords.accuracyMeters }} m)</span>
       </div>
 
       @if (mapUrl()) {
       <div class="map-preview-card">
         <div class="map-preview-header">
-          <span class="map-live-tag"><span class="radar-dot"></span> Radar GPS Activo</span>
-          <span class="map-zoom-hint">OpenStreetMap &bull; Lima Metropolitana</span>
+          <span class="map-live-tag"><span class="radar-dot"></span> Ubicación confirmada</span>
+          <span class="map-zoom-hint">OpenStreetMap · Lima Metropolitana</span>
         </div>
         <div class="map-iframe-wrapper">
           <iframe [src]="mapUrl()" title="Vista previa del mapa de la emergencia" class="map-iframe" loading="lazy"
@@ -102,10 +96,10 @@
 
       @if (gpsState().status === 'denied' || gpsState().status === 'error') {
       <div class="alert alert-warning">
-        <span>⚠️ <strong>Contingencia GPS:</strong> Selecciona el distrito de Lima donde se encuentra el animal:</span>
+        <span><strong>Selección manual:</strong> elige el distrito de Lima donde se encuentra el animal.</span>
         <div class="district-selector">
           <select class="form-control" (change)="onDistrictChange($event)">
-            <option value="">-- Elige un distrito de contingencia --</option>
+            <option value="">Selecciona un distrito</option>
             @for (dist of availableDistricts(); track dist) {
             <option [value]="dist">{{ dist }}</option>
             }
@@ -115,29 +109,27 @@
       }
     </div>
 
-    <!-- Dirección o referencia -->
     <div class="form-group" style="margin-top: 1rem;">
       <label for="referenceAddress" class="form-label">
-        Dirección exacta o punto de referencia <span class="required">*</span>
+        Dirección exacta o referencia <span class="required">*</span>
       </label>
       <input id="referenceAddress" type="text" class="form-control" formControlName="referenceAddress"
-        placeholder="Ej. Frente al Parque Kennedy, esquina con Av. Larco"
+        minlength="5" maxlength="160" placeholder="Ej. Frente al Parque Kennedy, esquina con Av. Larco"
         [attr.aria-invalid]="f['referenceAddress'].touched && f['referenceAddress'].invalid"
         aria-describedby="addressError" />
       @if (f['referenceAddress'].touched && f['referenceAddress'].errors) {
       <span id="addressError" class="field-error" role="alert">
         @if (f['referenceAddress'].errors['required']) { La dirección de referencia es obligatoria. }
-        @if (f['referenceAddress'].errors['minlength']) { Ingrese al menos 5 caracteres descriptivos. }
+        @if (f['referenceAddress'].errors['minlength']) { Ingresa al menos 5 caracteres descriptivos. }
       </span>
       }
     </div>
   </fieldset>
 
-  <!-- SECCIÓN 3: EVIDENCIA VISUAL Y ESTADO -->
+  <!-- Sección 3: Evidencia y urgencia -->
   <fieldset class="form-section">
     <legend class="section-legend">3. Fotografía y nivel de urgencia</legend>
 
-    <!-- Nivel de Urgencia -->
     <div class="form-group">
       <label class="form-label">Nivel de urgencia estimado</label>
       <div class="urgency-grid">
@@ -155,7 +147,7 @@
           <span class="urgency-dot dot-media"></span>
           <div>
             <strong>Media</strong>
-            <small>Animal desnutrido, con sarna o dificultad para caminar.</small>
+            <small>Animal desnutrido, lesionado leve o con dificultad para caminar.</small>
           </div>
         </label>
 
@@ -170,10 +162,9 @@
       </div>
     </div>
 
-    <!-- Fotografía con Upload & Preview -->
     <div class="form-group">
       <label for="photoFile" class="form-label">
-        Fotografía del animal <span class="required">* (Máx. 5 MB)</span>
+        Fotografía del animal <span class="required">* (máx. 5 MB)</span>
       </label>
 
       @if (!imagePreview()) {
@@ -184,18 +175,17 @@
         <label for="photoFile" class="dropzone-label">
           @if (isCompressing()) {
           <span class="spinner-inline" style="width: 2rem; height: 2rem; border-width: 3px;"></span>
-          <span class="upload-prompt"><strong>Optimizando y reduciendo imagen...</strong></span>
-          <span class="upload-hint">Comprimiendo en el navegador para prevenir sobrecarga de red</span>
+          <span class="upload-prompt"><strong>Optimizando imagen...</strong></span>
+          <span class="upload-hint">Ajustando tamaño para envío rápido</span>
           } @else {
-          <span class="upload-icon">📷</span>
           <span class="upload-prompt">
             @if (isDragging()) {
-            <strong>¡Suelta la fotografía aquí!</strong>
+            <strong>Suelta la fotografía aquí</strong>
             } @else {
-            <strong>Haz clic para subir</strong> o arrastra una foto
+            <strong>Haz clic para subir</strong> o arrastra una imagen
             }
           </span>
-          <span class="upload-hint">Formatos: JPG, PNG o WEBP (Máx. 5 MB - Se auto-optimiza)</span>
+          <span class="upload-hint">Formatos permitidos: JPG, PNG o WEBP (máximo 5 MB)</span>
           }
         </label>
       </div>
@@ -204,12 +194,12 @@
         <img [src]="imagePreview()" alt="Previsualización de la mascota reportada" class="image-preview" />
         @if (compressionStats(); as stats) {
         <div class="compression-badge">
-          <span>⚡ Imagen optimizada: <strong>{{ stats.compressedKb }} KB</strong> (original: {{ stats.originalKb }} KB,
+          <span>Imagen optimizada: <strong>{{ stats.compressedKb }} KB</strong> (original {{ stats.originalKb }} KB,
             <strong>-{{ stats.ratioPercent }}%</strong>)</span>
         </div>
         }
         <button type="button" (click)="removeImage()" class="btn-remove-image" aria-label="Eliminar fotografía">
-          ✕ Quitar Foto
+          Quitar fotografía
         </button>
       </div>
       }
@@ -219,27 +209,26 @@
       }
     </div>
 
-    <!-- Descripción Opcional -->
     <div class="form-group">
       <label for="conditionDescription" class="form-label">
-        Detalles adicionales del estado del animal (Opcional)
+        Detalles adicionales (opcional, máx. 500 caracteres)
       </label>
-      <textarea id="conditionDescription" rows="3" class="form-control" formControlName="conditionDescription"
-        placeholder="Ej. Es un perrito mestizo mediano, parece asustado y cojea de la pata trasera..."></textarea>
+      <textarea id="conditionDescription" rows="3" maxlength="500" class="form-control"
+        formControlName="conditionDescription"
+        placeholder="Ej. Perro mestizo mediano, asustado y con dificultad para apoyar la pata trasera..."></textarea>
     </div>
   </fieldset>
 
-  <!-- BOTÓN DE ENVÍO -->
   <div class="form-actions">
     <button type="submit" class="btn btn-secondary btn-submit" [disabled]="isSubmitting()">
       @if (isSubmitting()) {
-      <span class="spinner-inline"></span> Enviando alerta de rescate...
+      <span class="spinner-inline"></span> Enviando alerta...
       } @else {
-      🚨 Enviar reporte de emergencia
+      Enviar reporte de emergencia
       }
     </button>
     <p class="submit-disclaimer">
-      Al enviar, se generará un código de seguimiento para que consultes el rescate en vivo.
+      Al enviar recibirás un código de seguimiento para consultar el estado del rescate en tiempo real.
     </p>
   </div>
 </form>

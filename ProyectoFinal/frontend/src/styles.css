@@ -182,6 +182,54 @@ a:hover {
   color: var(--color-primary);
 }
 
+.btn-success {
+  background-color: #059669;
+  color: #ffffff;
+}
+
+.btn-success:hover {
+  background-color: #047857;
+  transform: translateY(-1px);
+}
+
+.btn-warning {
+  background-color: #d97706;
+  color: #ffffff;
+}
+
+.btn-warning:hover {
+  background-color: #b45309;
+  transform: translateY(-1px);
+}
+
+.btn-sm {
+  padding: 0.48rem 0.9rem;
+  font-size: 0.85rem;
+  border-radius: 8px;
+}
+
+.section-padding {
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-2xl);
+}
+
+.module-header {
+  margin-bottom: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.module-header .badge {
+  align-self: flex-start;
+}
+
+.module-header .subtitle {
+  color: var(--text-secondary);
+  font-size: 0.98rem;
+  max-width: 68ch;
+}
+
 /* Badges */
 .badge {
   display: inline-flex;

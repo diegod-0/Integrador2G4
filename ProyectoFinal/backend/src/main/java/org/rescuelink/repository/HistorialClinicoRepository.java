@@ -10,4 +10,5 @@ import java.util.UUID;
 @Repository
 public interface HistorialClinicoRepository extends JpaRepository<HistorialClinico, UUID> {
     List<HistorialClinico> findByAnimalIdOrderByFechaRegistroDesc(UUID animalId);
+    long countByAnimalId(UUID animalId);
 }

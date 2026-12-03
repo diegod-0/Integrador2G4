@@ -1,7 +1,6 @@
 <header class="navbar">
   <div class="container navbar-container">
     <a routerLink="/" (click)="closeMenu()" class="navbar-brand">
-      <span class="brand-icon">🐾</span>
       <span class="brand-text">Rescue<span class="brand-highlight">Link</span></span>
     </a>
 
@@ -21,12 +20,12 @@
         </li>
         <li class="nav-item">
           <a routerLink="/matchmaker" routerLinkActive="active" (click)="closeMenu()" class="nav-link">
-            Matchmaker
+            Compatibilidad
           </a>
         </li>
         <li class="nav-item">
           <a routerLink="/tracking" routerLinkActive="active" (click)="closeMenu()" class="nav-link">
-            Rescue Tracker
+            Seguimiento
           </a>
         </li>
         <li class="nav-item">
@@ -35,13 +34,18 @@
           </a>
         </li>
         <li class="nav-item">
+          <a routerLink="/verificar" routerLinkActive="active" (click)="closeMenu()" class="nav-link">
+            Verificar certificado
+          </a>
+        </li>
+        <li class="nav-item">
           <a routerLink="/admin/bandeja" routerLinkActive="active" (click)="closeMenu()" class="nav-link">
-            Bandeja Admin
+            Operaciones
           </a>
         </li>
         <li class="nav-item">
           <a routerLink="/reportar" routerLinkActive="active" (click)="closeMenu()" class="btn btn-secondary nav-cta">
-            Reportar Emergencia
+            Reportar emergencia
           </a>
         </li>
       </ul>

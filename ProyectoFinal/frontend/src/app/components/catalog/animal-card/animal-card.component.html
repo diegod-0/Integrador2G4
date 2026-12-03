@@ -10,7 +10,7 @@
     />
     @if (animal().distanciaKm !== undefined) {
       <span class="badge badge-info animal-card__distance">
-        📍 a {{ animal().distanciaKm }} km
+        A {{ animal().distanciaKm }} km
       </span>
     }
   </div>
@@ -22,8 +22,18 @@
     <h3>{{ animal().nombre }}</h3>
     <p class="animal-card__meta">
       {{ animal().raza }} · {{ animal().edadAnios }}
-      {{ animal().edadAnios === 1 ? 'año' : 'años' }} · {{ animal().tamano }}
+      {{ animal().edadAnios === 1 ? 'año' : 'años' }} · {{ animal().tamano | lowercase }}
     </p>
     <p class="animal-card__shelter">{{ animal().albergueNombre }} · {{ animal().distrito }}</p>
+    <div class="animal-card__actions">
+      <button
+        type="button"
+        class="btn btn-primary btn-sm animal-card__btn"
+        (click)="onAdoptClick()"
+        [attr.aria-label]="'Postular a adopción de ' + animal().nombre"
+      >
+        Postular a adopción
+      </button>
+    </div>
   </div>
 </article>

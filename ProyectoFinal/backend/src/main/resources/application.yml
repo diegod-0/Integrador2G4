@@ -2,6 +2,10 @@ server:
   port: ${PORT:${SERVER_PORT:8080}}
   servlet:
     context-path: /
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: application/json,application/problem+json,text/html,text/xml,text/plain,text/css,application/javascript
 
 spring:
   application:
@@ -51,7 +55,15 @@ spring:
 # SEGURIDAD, TOKEN JWT STATELESS (RFC 7519) E INTEROPERABILIDAD EXTERNA
 # =============================================================================
 application:
+  instance-id: ${INSTANCE_ID:${HOSTNAME:rescuelink-node-1}}
+  clinical:
+    quarantine-days: ${CLINICAL_QUARANTINE_DAYS:14}
+  frontend:
+    public-url: ${FRONTEND_PUBLIC_URL:https://integrador2-g4.vercel.app}
   security:
+    rate-limit:
+      enabled: ${RATE_LIMIT_ENABLED:true}
+      requests-per-minute: ${RATE_LIMIT_RPM:600}
     jwt:
       # Clave secreta HMAC-SHA256 (256 bits mínimo)
       secret-key: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
@@ -75,10 +87,23 @@ management:
   endpoints:
     web:
       exposure:
-        include: health, info, metrics
+        include: health, info, metrics, caches, prometheus
   endpoint:
     health:
       show-details: always
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      percentiles:
+        http.server.requests: 0.5, 0.95, 0.99
 
 # =============================================================================
 # DOCUMENTACIÓN OPENAPI / SWAGGER UI
