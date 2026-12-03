@@ -3,6 +3,7 @@
 **/GUIA-Desarrollo-front/
 **/GUIA-Desarrollo-back/
 **/GUIA-Desarrollo-compatibilidad/
+**/GUIA-Desarrollo-proy/
 **/PLAN-DE-GESTION-PROJECTS-DIEGO.md
 **/personal/
 **/.atl/
@@ -15,6 +16,8 @@ dist/
 target/
 playwright-report/
 test-results/
+backups/*.dump
+jmeter/results/
 .idea/
 .vscode/
 *.log

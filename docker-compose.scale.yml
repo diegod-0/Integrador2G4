@@ -1,0 +1,120 @@
+# =============================================================================
+# RESCUELINK - ESCALABILIDAD HORIZONTAL Y ALTA DISPONIBILIDAD (ISO/IEC 25010:2023)
+# Evidencia Unidad 4 (PROY): Flexibilidad (Escalabilidad), Rendimiento (Recursos)
+# y Confiabilidad (Failover sin pérdida de sesión gracias a arquitectura JWT Stateless).
+# =============================================================================
+services:
+
+  postgres-cluster-db:
+    image: postgis/postgis:17-3.5-alpine
+    container_name: rescuelink-postgres-scale
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: rescuelink_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5436:5432"
+    volumes:
+      - pg_scale_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rescuelink_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    networks:
+      - rescuelink-scale-net
+
+  backend-replica-1:
+    build:
+      context: ./ProyectoFinal/backend
+      dockerfile: Dockerfile
+    container_name: rescuelink-replica-1
+    depends_on:
+      postgres-cluster-db:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      INSTANCE_ID: replica-node-01
+      DB_HOST: postgres-cluster-db
+      DB_PORT: 5432
+      DB_NAME: rescuelink_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      RESEND_ENABLED: "false"
+      RATE_LIMIT_RPM: 1200
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep UP || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "0.75"
+          memory: 450M
+    networks:
+      - rescuelink-scale-net
+
+  backend-replica-2:
+    build:
+      context: ./ProyectoFinal/backend
+      dockerfile: Dockerfile
+    container_name: rescuelink-replica-2
+    depends_on:
+      postgres-cluster-db:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      INSTANCE_ID: replica-node-02
+      DB_HOST: postgres-cluster-db
+      DB_PORT: 5432
+      DB_NAME: rescuelink_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      RESEND_ENABLED: "false"
+      RATE_LIMIT_RPM: 1200
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep UP || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "0.75"
+          memory: 450M
+    networks:
+      - rescuelink-scale-net
+
+  nginx-load-balancer:
+    image: nginx:1.27-alpine
+    container_name: rescuelink-nginx-lb
+    depends_on:
+      - backend-replica-1
+      - backend-replica-2
+    ports:
+      - "8088:80"
+    volumes:
+      - ./nginx/nginx-lb.conf:/etc/nginx/nginx.conf:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+    networks:
+      - rescuelink-scale-net
+
+networks:
+  rescuelink-scale-net:
+    driver: bridge
+
+volumes:
+  pg_scale_data:
+    driver: local

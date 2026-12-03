@@ -18,6 +18,7 @@ import org.rescuelink.port.NotificationPort.NotificationDeliveryResult;
 import org.rescuelink.repository.AnimalRepository;
 import org.rescuelink.repository.SolicitudAdopcionRepository;
 import org.rescuelink.repository.UsuarioRepository;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +39,9 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class AdopcionService {
+
+    private static final String LOCKED_CITIZEN_PASSWORD_HASH =
+            "$2a$12$lockedCitizenGuestAccountNoDirectPasswordLoginHash000";
 
     private static final Set<EstadoAnimal> ESTADOS_POSTULABLES = Set.of(
             EstadoAnimal.APTO_ADOPCION,
@@ -112,6 +116,7 @@ public class AdopcionService {
         return mapToResponse(guardada, resultadoNotificacion);
     }
 
+    @CacheEvict(value = {"catalogoAnimales", "directorioAlbergues"}, allEntries = true)
     @Transactional
     public SolicitudAdopcionResponse aprobarSolicitud(UUID solicitudId, String idempotencyKey) {
         SolicitudAdopcion solicitud = solicitudRepository.findById(solicitudId)
@@ -199,6 +204,31 @@ public class AdopcionService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<SolicitudAdopcionResponse> listarTodas() {
+        return solicitudRepository.findAll().stream()
+                .sorted((a, b) -> {
+                    if (a.getFechaSolicitud() == null || b.getFechaSolicitud() == null) return 0;
+                    return b.getFechaSolicitud().compareTo(a.getFechaSolicitud());
+                })
+                .map(s -> mapToResponse(s, null))
+                .toList();
+    }
+
+    @Transactional
+    public SolicitudAdopcionResponse rechazarSolicitud(UUID solicitudId) {
+        SolicitudAdopcion solicitud = solicitudRepository.findById(solicitudId)
+                .orElseThrow(() -> new ResourceNotFoundException("Solicitud de adopción", solicitudId));
+
+        if (solicitud.getEstado() != EstadoSolicitud.RECIBIDA && solicitud.getEstado() != EstadoSolicitud.EN_REVISION) {
+            throw new BusinessException("Solo se pueden desestimar solicitudes en estado RECIBIDA o EN_REVISION.");
+        }
+
+        solicitud.setEstado(EstadoSolicitud.RECHAZADA);
+        SolicitudAdopcion actualizada = solicitudRepository.save(solicitud);
+        return mapToResponse(actualizada, null);
+    }
+
     private Usuario obtenerOCrearCiudadano(String nombre, String email, String telefono) {
         String emailNormalizado = email.trim().toLowerCase();
         return usuarioRepository.findByEmail(emailNormalizado)
@@ -208,7 +238,9 @@ public class AdopcionService {
                             .email(emailNormalizado)
                             .telefono(telefono.trim())
                             .rol(RolUsuario.ROLE_CIUDADANO)
-                            .passwordHash(passwordEncoder.encode(UUID.randomUUID().toString()))
+                            // Optimización de rendimiento ISO 25010: evita saturación de CPU por BCrypt(12)
+                            // en registros ciudadanos sin contraseña directa dentro de transacciones HikariCP.
+                            .passwordHash(LOCKED_CITIZEN_PASSWORD_HASH)
                             .build();
                     return usuarioRepository.save(nuevo);
                 });

@@ -55,12 +55,28 @@ export const routes: Routes = [
     title: 'Directorio de Albergues · RescueLink'
   },
   {
+    path: 'verificar',
+    loadComponent: () =>
+      import('./containers/verify-qr-container/verify-qr-container.component').then(
+        m => m.VerifyQrContainerComponent
+      ),
+    title: 'Verificar Certificado QR · RescueLink'
+  },
+  {
+    path: 'verificar/:codigo',
+    loadComponent: () =>
+      import('./containers/verify-qr-container/verify-qr-container.component').then(
+        m => m.VerifyQrContainerComponent
+      ),
+    title: 'Verificar Certificado QR · RescueLink'
+  },
+  {
     path: 'admin/bandeja',
     loadComponent: () =>
       import('./containers/inbox-container/inbox-container.component').then(
         m => m.InboxContainerComponent
       ),
-    title: 'Bandeja Operativa de Rescates · RescueLink'
+    title: 'Bandeja Operativa · RescueLink'
   },
   {
     path: '**',

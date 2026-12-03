@@ -1,0 +1,17 @@
+﻿{
+    "timestamp":  "2026-12-03T14:07:04.1913901-05:00",
+    "standard":  "ISO/IEC 25010:2023 - Confiabilidad (Capacidad de Recuperacion)",
+    "engine":  "PostgreSQL 17 + PostGIS 3.5",
+    "restoreFlags":  "--no-owner --no-privileges --exit-on-error --single-transaction",
+    "dumpSha256":  "FA4042BB06ADC42C2C462B35B91B8E7EE74D80A4F51A97B29321E2BE539E754C",
+    "sha256Verified":  true,
+    "recordsRestored":  3,
+    "beforeMarkerRecovered":  true,
+    "afterMarkerExpectedLost":  true,
+    "rtoSeconds":  13.52,
+    "rtoTargetSeconds":  300,
+    "backupAgeSeconds":  14.53,
+    "rpoTargetSeconds":  300,
+    "pitrLimitationNote":  "Respaldo logico pg_dump recupera 100% hasta el snapshot (BEFORE); transacciones posteriores (AFTER) requieren WAL continuo / pgBackRest para PITR.",
+    "status":  "PASSED"
+}

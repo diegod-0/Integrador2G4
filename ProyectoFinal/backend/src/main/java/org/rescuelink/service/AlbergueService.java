@@ -12,6 +12,7 @@ import org.rescuelink.model.Usuario;
 import org.rescuelink.repository.AlbergueRepository;
 import org.rescuelink.repository.DonacionRepository;
 import org.rescuelink.repository.UsuarioRepository;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +27,10 @@ public class AlbergueService {
     private final DonacionRepository donacionRepository;
     private final UsuarioRepository usuarioRepository;
 
+    @Cacheable(
+            value = "directorioAlbergues",
+            key = "(#longitud == null ? 'all' : #longitud + ':' + #latitud)"
+    )
     @Transactional(readOnly = true)
     public List<AlbergueSummaryDto> obtenerDirectorio(Double longitud, Double latitud) {
         if ((longitud == null) != (latitud == null)) {

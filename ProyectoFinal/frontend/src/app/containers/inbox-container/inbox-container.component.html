@@ -1,47 +1,43 @@
 <div class="inbox-page section-padding">
   <div class="container">
-    <!-- HERO HEADER -->
     <header class="module-header">
       <div class="badge-row">
-        <span class="badge badge-info">Módulo Administrativo</span>
-        <span class="badge badge-warning">
-          En desarrollo · HU10
-        </span>
+        <span class="badge badge-info">Panel administrativo</span>
       </div>
-      <h1 class="hero-title">Bandeja operativa</h1>
+      <h1 class="hero-title">Centro de operaciones</h1>
+      <p class="subtitle">Coordinación de rescates, control sanitario en cuarentena y dictamen de adopciones.</p>
     </header>
 
-    <!-- BARRA DE AUTENTICACIÓN (HU09) -->
+    <!-- Barra de sesión -->
     <section class="auth-bar card">
       @if (authService.isAuthenticated) {
       <div class="auth-status-logged">
         <div class="user-info">
-          <!--<span class="shield-icon">🛡️</span>-->
           <div>
-            <strong>Sesión Activa:</strong> {{ authService.currentUser?.nombre }}
+            <strong>Sesión activa:</strong> {{ authService.currentUser?.nombre }}
             <span class="role-badge">{{ authService.currentUser?.rol }}</span>
-            <small class="token-preview">JWT Bearer activo</small>
+            <small class="token-preview">Autenticación activa</small>
           </div>
         </div>
-        <button class="btn btn-secondary btn-sm" (click)="cerrarSesion()">Cerrar sesión</button>
+        <button type="button" class="btn btn-outline btn-sm" (click)="cerrarSesion()">Cerrar sesión</button>
       </div>
       } @else {
       <div class="auth-status-guest">
         <div class="guest-warning">
-          <span><strong>Acceso (HU09):</strong> Para operar la bandeja se requiere autorización
-            JWT.</span>
+          <span><strong>Acceso restringido:</strong> inicia sesión para gestionar rescates, fichas médicas y adopciones.</span>
         </div>
         <div class="quick-login-row">
-          <!--<button class="btn btn-primary" (click)="loginRapidoAdmin()" [disabled]="loginLoading()">
-            ⚡ Login Rápido Demo (Admin Diego)
-          </button> -->
+          <button type="button" class="btn btn-primary btn-sm" (click)="loginRapidoAdmin()" [disabled]="loginLoading()">
+            Acceso rápido administrador
+          </button>
           <details class="manual-login-details">
-            <summary>Ingresar credenciales</summary>
+            <summary>Ingresar credenciales manualmente</summary>
             <div class="login-mini-form">
-              <input type="email" [(ngModel)]="loginEmail" placeholder="Email" class="form-control form-control-sm" />
-              <input type="password" [(ngModel)]="loginPass" placeholder="Contraseña"
+              <input type="email" maxlength="120" [(ngModel)]="loginEmail" placeholder="Correo electrónico"
                 class="form-control form-control-sm" />
-              <button class="btn btn-secondary btn-sm" (click)="loginManual()"
+              <input type="password" maxlength="64" [(ngModel)]="loginPass" placeholder="Contraseña"
+                class="form-control form-control-sm" />
+              <button type="button" class="btn btn-outline btn-sm" (click)="loginManual()"
                 [disabled]="loginLoading()">Entrar</button>
             </div>
           </details>
@@ -50,26 +46,39 @@
       }
     </section>
 
-    <!-- ALERTAS DE ÉXITO O ERROR -->
     @if (successMessage()) {
-    <div class="alert alert-success" style="margin-top: 1rem;">
-      ✅ {{ successMessage() }}
+    <div class="alert alert-success" style="margin-top: 1rem;" role="alert">
+      {{ successMessage() }}
     </div>
     }
     @if (errorMessage()) {
-    <div class="alert alert-danger" style="margin-top: 1rem;">
-      ⚠️ {{ errorMessage() }}
+    <div class="alert alert-danger" style="margin-top: 1rem;" role="alert">
+      {{ errorMessage() }}
     </div>
     }
 
-    <!-- CONTENIDO PRINCIPAL: BANDEJA OPERATIVA -->
     @if (authService.isAuthenticated) {
-    <div class="inbox-controls card" style="margin-top: 1.5rem;">
+    <nav class="ops-tabs" aria-label="Módulos operativos">
+      <button type="button" class="ops-tab-btn" [class.active]="activeTab() === 'rescates'"
+        (click)="seleccionarTab('rescates')">
+        Despacho de rescates
+      </button>
+      <button type="button" class="ops-tab-btn" [class.active]="activeTab() === 'clinica'"
+        (click)="seleccionarTab('clinica')">
+        Clínica y cuarentena
+      </button>
+      <button type="button" class="ops-tab-btn" [class.active]="activeTab() === 'adopciones'"
+        (click)="seleccionarTab('adopciones')">
+        Solicitudes de adopción
+      </button>
+    </nav>
+
+    <!-- Pestaña 1: Rescates -->
+    @if (activeTab() === 'rescates') {
+    <div class="inbox-controls card" style="margin-top: 1.25rem;">
       <div class="controls-grid">
         <div class="control-group">
-          <label for="albergueSelect" class="form-label">
-            🏢 Albergue de referencia:
-          </label>
+          <label for="albergueSelect" class="form-label">Albergue de referencia</label>
           <select id="albergueSelect" [ngModel]="selectedAlbergueId" (ngModelChange)="cambiarAlbergue($event)"
             class="form-control">
             @for (alb of albergues; track alb.id) {
@@ -79,9 +88,7 @@
         </div>
 
         <div class="control-group">
-          <label for="radioSelect" class="form-label">
-            📡 Radio de cobertura:
-          </label>
+          <label for="radioSelect" class="form-label">Radio de cobertura</label>
           <select id="radioSelect" [ngModel]="selectedRadioMetros" (ngModelChange)="cambiarRadio($event)"
             class="form-control">
             @for (r of radios; track r.metros) {
@@ -92,15 +99,14 @@
       </div>
     </div>
 
-    <!-- LISTADO DE TICKETS -->
     <section class="tickets-section" style="margin-top: 1.5rem;">
       @if (loading()) {
       <div class="card status-card">
-        <p>Consultando distancias geodésicas en PostGIS...</p>
+        <p>Cargando emergencias cercanas...</p>
       </div>
       } @else if (tickets().length === 0) {
       <div class="card status-card">
-        <p>No hay tickets pendientes o asignados en el radio seleccionado para este albergue.</p>
+        <p>No hay tickets pendientes o asignados en el radio seleccionado.</p>
       </div>
       } @else {
       <div class="tickets-grid">
@@ -110,12 +116,10 @@
             <div class="code-and-badge">
               <span class="ticket-code">{{ ticket.codigoTracking }}</span>
               <span class="gravity-badge" [class.badge-danger]="ticket.gravedad === 'CRITICA'">
-                {{ ticket.gravedad }}
+                {{ ticket.gravedad | lowercase }}
               </span>
             </div>
-            <span class="distance-pill">
-              📍 {{ formatearDistancia(ticket.distanciaMetros) }}
-            </span>
+            <span class="distance-pill">{{ formatearDistancia(ticket.distanciaMetros) }}</span>
           </div>
 
           <p class="ticket-desc">{{ ticket.descripcion }}</p>
@@ -124,33 +128,28 @@
             <span class="meta-item">
               Estado: <strong [class.status-pending]="ticket.estado === 'PENDIENTE'"
                 [class.status-transit]="ticket.estado === 'EN_CAMINO'"
-                [class.status-rescued]="ticket.estado === 'RESCATADO'">{{ ticket.estado }}</strong>
+                [class.status-rescued]="ticket.estado === 'RESCATADO'">{{ ticket.estado | lowercase }}</strong>
             </span>
             @if (ticket.albergueAsignadoNombre) {
-            <span class="meta-item">
-              Albergue: <em>{{ ticket.albergueAsignadoNombre }}</em>
-            </span>
+            <span class="meta-item">Albergue: <em>{{ ticket.albergueAsignadoNombre }}</em></span>
             }
             @if (ticket.voluntarioNombre) {
-            <span class="meta-item">
-              Voluntario: <strong>{{ ticket.voluntarioNombre }}</strong>
-            </span>
+            <span class="meta-item">Voluntario: <strong>{{ ticket.voluntarioNombre }}</strong></span>
             }
           </div>
 
-          <!-- ACCIONES OPERATIVAS EN VIVO (HU10) -->
           <div class="ticket-actions">
             @if (ticket.estado === 'PENDIENTE' || !ticket.voluntarioNombre) {
-            <button class="btn btn-primary btn-sm btn-block" (click)="asignarVoluntario(ticket)">
-              🎯 Asignar a Pedro Cueto (Voluntario)
+            <button type="button" class="btn btn-primary btn-sm btn-block" (click)="asignarVoluntario(ticket)">
+              Asignar a Pedro Cueto
             </button>
             } @else {
             <div class="state-buttons">
-              <button class="btn btn-warning btn-sm" [disabled]="ticket.estado === 'EN_CAMINO'"
+              <button type="button" class="btn btn-warning btn-sm" [disabled]="ticket.estado === 'EN_CAMINO'"
                 (click)="cambiarEstado(ticket, 'EN_CAMINO')">
-                En Camino
+                En camino
               </button>
-              <button class="btn btn-success btn-sm" [disabled]="ticket.estado === 'RESCATADO'"
+              <button type="button" class="btn btn-success btn-sm" [disabled]="ticket.estado === 'RESCATADO'"
                 (click)="cambiarEstado(ticket, 'RESCATADO')">
                 Rescatado
               </button>
@@ -162,6 +161,162 @@
       </div>
       }
     </section>
+    }
+
+    <!-- Pestaña 2: Clínica y cuarentena -->
+    @if (activeTab() === 'clinica') {
+    <div class="clinical-forms-grid" style="margin-top: 1.25rem;">
+      <section class="card ops-panel">
+        <h2>Ingresar mascota a cuarentena</h2>
+        <div class="ops-form-stack">
+          <input class="form-control" minlength="2" maxlength="50" [(ngModel)]="nuevoAnimalNombre"
+            placeholder="Nombre de la mascota (2 a 50 caracteres)" />
+          <div class="ops-row-2">
+            <select class="form-control" [(ngModel)]="nuevoAnimalEspecie">
+              <option value="CANINO">Canino</option>
+              <option value="FELINO">Felino</option>
+              <option value="OTRO">Otro</option>
+            </select>
+            <input type="number" min="0.2" max="120" step="0.1" class="form-control"
+              [(ngModel)]="nuevoAnimalPeso" placeholder="Peso (kg)" />
+          </div>
+          <div class="ops-row-2">
+            <input class="form-control" maxlength="30" [(ngModel)]="nuevoAnimalEdad" placeholder="Edad estimada" />
+            <select class="form-control" [(ngModel)]="selectedAlbergueId">
+              @for (alb of albergues; track alb.id) {
+              <option [value]="alb.id">{{ alb.nombre }}</option>
+              }
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" (click)="crearExpedienteCuarentena()">
+            Registrar ingreso en cuarentena
+          </button>
+        </div>
+      </section>
+
+      <section class="card ops-panel">
+        <h2>Registrar evaluación veterinaria</h2>
+        <div class="ops-form-stack">
+          <select class="form-control" [(ngModel)]="atencionAnimalId">
+            @for (exp of expedientes(); track exp.id) {
+            <option [value]="exp.id">{{ exp.nombre }} ({{ exp.estado | lowercase }} · {{ exp.totalAtencionesClinicas }} evaluaciones)</option>
+            }
+          </select>
+          <input class="form-control" minlength="10" maxlength="500" [(ngModel)]="atencionDiagnostico"
+            placeholder="Diagnóstico clínico (10 a 500 caracteres)" />
+          <input class="form-control" minlength="10" maxlength="500" [(ngModel)]="atencionTratamiento"
+            placeholder="Tratamiento o vacunas aplicadas (10 a 500 caracteres)" />
+          <button type="button" class="btn btn-primary btn-sm" (click)="registrarAtencionMedica()">
+            Guardar ficha clínica
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <section class="tickets-grid" style="margin-top: 1.5rem;">
+      @for (exp of expedientes(); track exp.id) {
+      <article class="card ticket-card">
+        <div class="ticket-header">
+          <strong>{{ exp.nombre }} ({{ exp.especie | lowercase }})</strong>
+          <span class="gravity-badge">{{ exp.estado | lowercase }}</span>
+        </div>
+        <div class="ticket-meta">
+          <span>Albergue: <em>{{ exp.albergueNombre }}</em></span>
+          <span>Peso: <strong>{{ exp.peso }} kg</strong> · Edad: {{ exp.edadEstimada }}</span>
+          <span>Evaluaciones médicas: <strong>{{ exp.totalAtencionesClinicas }}</strong></span>
+          @if (exp.estado === 'CUARENTENA' || exp.estado === 'EN_TRATAMIENTO') {
+          <span>Cuarentena restante: <strong>{{ exp.diasRestantesCuarentena }} días</strong></span>
+          }
+        </div>
+        <div class="state-buttons">
+          <button type="button" class="btn btn-outline btn-sm" (click)="verHistorialAnimal(exp)">
+            Ver ficha
+          </button>
+          @if (exp.estado === 'CUARENTENA' || exp.estado === 'EN_TRATAMIENTO') {
+          <button type="button" class="btn btn-success btn-sm" (click)="otorgarAltaMedica(exp)">
+            Dar alta
+          </button>
+          }
+          @if (exp.estado !== 'ADOPTADO') {
+          <button type="button" class="btn btn-outline btn-sm" (click)="eliminarExpediente(exp)">
+            Baja
+          </button>
+          }
+        </div>
+      </article>
+      }
+    </section>
+
+    @if (animalSeleccionadoHistorial(); as sel) {
+    <section class="card ops-panel" style="margin-top: 1.25rem;">
+      <h3>Historial clínico de {{ sel.nombre }}</h3>
+      @if (historialSeleccionado().length === 0) {
+      <p style="margin-top: 0.5rem; color: var(--text-muted);">Aún no registra atenciones veterinarias.</p>
+      } @else {
+      <ul class="history-list">
+        @for (item of historialSeleccionado(); track item.id) {
+        <li>
+          <strong>{{ item.nombreVeterinario }}:</strong> {{ item.diagnostico }} —
+          <em>Tratamiento: {{ item.tratamiento }}</em>
+        </li>
+        }
+      </ul>
+      }
+    </section>
+    }
+    }
+
+    <!-- Pestaña 3: Adopciones -->
+    @if (activeTab() === 'adopciones') {
+    <section style="margin-top: 1.25rem;">
+      @if (solicitudes().length === 0) {
+      <div class="card status-card">
+        <p>No hay solicitudes de adopción registradas todavía.</p>
+      </div>
+      } @else {
+      <div class="tickets-grid">
+        @for (sol of solicitudes(); track sol.id) {
+        <article class="card ticket-card">
+          <div class="ticket-header">
+            <strong>{{ sol.nombreAnimal }}</strong>
+            <span class="gravity-badge">{{ sol.estado | lowercase }}</span>
+          </div>
+          <div class="ticket-meta">
+            <span>Postulante: <strong>{{ sol.nombreAdoptante }}</strong> ({{ sol.emailAdoptante }})</span>
+            <span>Vivienda: {{ sol.tipoVivienda | lowercase }} · Otras mascotas: {{ sol.tieneOtrasMascotas ? 'Sí' : 'No' }}</span>
+            @if (sol.codigoCertificadoQr) {
+            <span>Certificado: <code>{{ sol.codigoCertificadoQr }}</code></span>
+            }
+          </div>
+
+          <div class="ticket-actions">
+            @if (sol.estado === 'RECIBIDA' || sol.estado === 'EN_REVISION') {
+            <div class="state-buttons">
+              <button type="button" class="btn btn-success btn-sm" (click)="aprobarAdopcion(sol)">
+                Aprobar y emitir certificado
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" (click)="rechazarAdopcion(sol)">
+                Desestimar
+              </button>
+            </div>
+            } @else if (sol.estado === 'APROBADA' && sol.codigoCertificadoQr) {
+            <div class="state-buttons">
+              <a class="btn btn-primary btn-sm"
+                [href]="adoptionService.obtenerUrlCertificadoPdfPorQr(sol.codigoCertificadoQr)" target="_blank">
+                Descargar PDF
+              </a>
+              <a class="btn btn-outline btn-sm" [routerLink]="['/verificar', sol.codigoCertificadoQr]">
+                Verificar código
+              </a>
+            </div>
+            }
+          </div>
+        </article>
+        }
+      </div>
+      }
+    </section>
+    }
     }
   </div>
 </div>

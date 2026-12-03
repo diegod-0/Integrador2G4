@@ -7,7 +7,7 @@
       [value]="filtro().especie"
       (change)="onEspecieChange($event)"
     >
-      <option value="TODOS">Todos</option>
+      <option value="TODOS">Todas</option>
       <option value="PERRO">Perro</option>
       <option value="GATO">Gato</option>
     </select>
@@ -34,6 +34,6 @@
       [checked]="filtro().ordenarPorCercania"
       (change)="onCercaniaToggle($event)"
     />
-    📍 Cerca de mí
+    Ordenar por cercanía
   </label>
 </div>

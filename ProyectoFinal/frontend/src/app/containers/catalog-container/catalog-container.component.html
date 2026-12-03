@@ -1,7 +1,8 @@
 <div class="container section-padding">
   <div class="module-header">
-    <span class="badge badge-info">HU03 · 5 Story Points</span>
-    <h1>🐾 Catálogo de adopción</h1>
+    <span class="badge badge-info">Adopción responsable</span>
+    <h1>Catálogo de adopción</h1>
+    <p class="subtitle">Conoce a las mascotas rescatadas y listas para integrarse a un hogar verificado.</p>
   </div>
 
   <app-catalog-filters [filtro]="catalogService.filtroActual()" (especieChange)="onEspecieChange($event)"
@@ -9,7 +10,7 @@
 
   @if (geolocationService.state(); as geoState) {
   @if (geoState.status === 'requesting') {
-  <p class="catalog-toast">Obteniendo tu ubicación…</p>
+  <p class="catalog-toast">Obteniendo tu ubicación...</p>
   }
   @if (geoState.status === 'denied') {
   <p class="catalog-toast catalog-toast--warning">
@@ -23,7 +24,7 @@
   @case ('success') {
   <div class="catalog-grid">
     @for (animal of state.data; track animal.id) {
-    <app-animal-card [animal]="animal" />
+    <app-animal-card [animal]="animal" (adoptRequest)="openAdoptionModal($event)" />
     }
   </div>
   }
@@ -37,28 +38,125 @@
   }
   @default {
   <div class="card catalog-empty">
-    <p>Cargando catálogo…</p>
+    <p>Cargando catálogo...</p>
   </div>
   }
   }
   }
 
   <div class="matchmaker-banner">
-    <p>¿No sabés qué mascota se adapta a tu rutina diaria?</p>
+    <p>¿No sabes qué mascota se adapta mejor a tu rutina diaria?</p>
     @if (matchmakerService.isWizardActive()) {
     <app-reset-matchmaker-button (reset)="clearAffinity()" />
     }
+    @defer (on interaction) {
+    @if (isWizardOpen()) {
+    <app-matchmaker-modal (onComplete)="handleAffinityResults($event)" (onClose)="closeWizard()" />
+    }
+    } @placeholder {
+    <button type="button" class="btn btn-outline btn-sm" (click)="openWizard()">
+      Iniciar guía de compatibilidad
+    </button>
+    } @loading (minimum 150ms) {
+    <div class="modal-loading-skeleton" aria-live="polite">Cargando asistente de afinidad...</div>
+    }
   </div>
 
-  @defer (on interaction) {
-  @if (isWizardOpen()) {
-  <app-matchmaker-modal (onComplete)="handleAffinityResults($event)" (onClose)="closeWizard()" />
-  }
-  } @placeholder {
-  <button type="button" class="btn btn-primary btn-sm" (click)="openWizard()">
-    Descubre tu Mascota Ideal
-  </button>
-  } @loading (minimum 150ms) {
-  <div class="modal-loading-skeleton" aria-live="polite">Cargando asistente de afinidad...</div>
+  <!-- Modal de postulación a adopción -->
+  @if (selectedAnimal(); as pet) {
+  <div class="adoption-backdrop" role="dialog" aria-modal="true" [attr.aria-label]="'Postular a ' + pet.nombre">
+    <div class="card adoption-modal">
+      <div class="adoption-modal__header">
+        <div>
+          <span class="badge badge-info">Solicitud de adopción</span>
+          <h2>Postular por {{ pet.nombre }}</h2>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" (click)="closeAdoptionModal()">Cerrar</button>
+      </div>
+
+      @if (adoptionSuccess(); as ok) {
+      <div class="adoption-confirm" role="alert">
+        <h3>Solicitud registrada</h3>
+        <p>
+          Tu postulación para adoptar a <strong>{{ ok.nombreAnimal }}</strong> fue recibida con estado
+          <strong>{{ ok.estado | lowercase }}</strong> y derivada al albergue correspondiente.
+        </p>
+        @if (ok.codigoCertificadoQr) {
+        <p class="qr-hint">
+          Código de seguimiento: <code>{{ ok.codigoCertificadoQr }}</code> ·
+          <a [routerLink]="['/verificar', ok.codigoCertificadoQr]" (click)="closeAdoptionModal()">
+            Consultar certificado
+          </a>
+        </p>
+        }
+        <button type="button" class="btn btn-primary btn-sm" (click)="closeAdoptionModal()">Entendido</button>
+      </div>
+      } @else {
+      <form (ngSubmit)="submitAdoption()" class="adoption-form">
+        @if (adoptionError()) {
+        <div class="adoption-error" role="alert">{{ adoptionError() }}</div>
+        }
+
+        <div class="form-row">
+          <label for="adNombre" class="form-label">Nombre completo</label>
+          <input id="adNombre" name="nombre" class="form-control" [(ngModel)]="adoptNombre" required
+            minlength="3" maxlength="80" placeholder="Ej. Valeria Gómez" />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="adEmail" class="form-label">Correo electrónico</label>
+            <input id="adEmail" name="email" type="email" class="form-control" [(ngModel)]="adoptEmail" required
+              maxlength="120" placeholder="correo@ejemplo.pe" />
+          </div>
+          <div class="form-row">
+            <label for="adTel" class="form-label">Teléfono celular (9 dígitos)</label>
+            <input id="adTel" name="telefono" type="tel" inputmode="numeric" class="form-control"
+              [ngModel]="adoptTelefono" (ngModelChange)="onAdoptPhoneChange($event)" required
+              minlength="9" maxlength="9" pattern="^9[0-9]{8}$" placeholder="987654321" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="adViv" class="form-label">Tipo de vivienda</label>
+          <select id="adViv" name="vivienda" class="form-control" [(ngModel)]="adoptVivienda">
+            <option value="CASA_CON_JARDIN">Casa con jardín cercado</option>
+            <option value="DEPARTAMENTO_CON_BALCON">Departamento con balcón o malla</option>
+            <option value="DEPARTAMENTO_SIN_BALCON">Departamento interior</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="adMotivo" class="form-label">
+            Motivo de adopción y presupuesto veterinario ({{ adoptMotivo.length }}/500)
+          </label>
+          <textarea id="adMotivo" name="motivo" rows="3" class="form-control" [(ngModel)]="adoptMotivo" required
+            minlength="15" maxlength="500"
+            placeholder="Describe el espacio disponible, rutina diaria y compromiso de atención veterinaria..."></textarea>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" name="otrasMascotas" [(ngModel)]="adoptOtrasMascotas" />
+          <span>Actualmente convivo con otras mascotas en casa</span>
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" name="ley30407" [(ngModel)]="adoptLey30407" required />
+          <span>
+            <strong>Declaración jurada (Ley N° 30407):</strong> me comprometo a brindar tenencia responsable,
+            atención veterinaria periódica y permitir el seguimiento del albergue.
+          </span>
+        </label>
+
+        <div class="adoption-modal__footer">
+          <button type="button" class="btn btn-outline btn-sm" (click)="closeAdoptionModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary btn-sm" [disabled]="adoptionService.isSubmitting()">
+            {{ adoptionService.isSubmitting() ? 'Enviando solicitud...' : 'Enviar solicitud' }}
+          </button>
+        </div>
+      </form>
+      }
+    </div>
+  </div>
   }
 </div>

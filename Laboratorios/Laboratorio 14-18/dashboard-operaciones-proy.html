@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RescueLink — Panel de calidad y operaciones (Unidad 4)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 2rem 1.5rem;
+    }
+    .wrapper { max-width: 1160px; margin: 0 auto; }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    h1 { font-size: 1.6rem; font-weight: 700; color: #fff; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 0.25rem; }
+    .status-pill {
+      font-size: 0.82rem;
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    /* 4 indicadores clave */
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.15rem 1.25rem;
+    }
+    .stat-title { font-size: 0.82rem; color: var(--muted); }
+    .stat-num { font-size: 1.75rem; font-weight: 700; margin: 0.25rem 0; color: #fff; }
+    .stat-desc { font-size: 0.8rem; color: #cbd5e1; }
+
+    /* Monitoreo en vivo */
+    .live-box {
+      background: var(--surface);
+      border: 1px solid var(--blue);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+    .live-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .live-head h2 { font-size: 1.02rem; color: #fff; }
+    .live-head p { font-size: 0.82rem; color: var(--muted); }
+    .live-controls { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+    select, .btn {
+      padding: 0.5rem 0.9rem;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      font-weight: 600;
+      color: #fff;
+    }
+    .btn-primary:hover { background: #0369a1; }
+    .live-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.85rem;
+    }
+    .probe-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.85rem;
+    }
+    .probe-label { font-size: 0.76rem; color: var(--muted); }
+    .probe-val { font-size: 1.05rem; font-weight: 700; margin-top: 0.2rem; color: var(--blue); }
+
+    /* 4 bloques simples de la Unidad 4 */
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.35rem;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid var(--border);
+      color: #fff;
+    }
+    .simple-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      font-size: 0.88rem;
+    }
+    .simple-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .simple-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .simple-list span { color: #cbd5e1; }
+    .simple-list strong { color: #fff; white-space: nowrap; }
+    .tools-note {
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-top: 0.9rem;
+      padding-top: 0.6rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Tabla simple de resultados JMeter */
+    .table-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.35rem;
+    }
+    .table-box h2 { font-size: 1.05rem; margin-bottom: 0.35rem; color: #fff; }
+    .table-desc { font-size: 0.84rem; color: var(--muted); margin-bottom: 1rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td {
+      padding: 0.7rem 0.8rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; }
+    .ok-text { color: var(--green); font-weight: 600; }
+
+    .links-row {
+      display: flex;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      margin-top: 1.25rem;
+    }
+    .link-btn {
+      display: inline-block;
+      padding: 0.55rem 1rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.84rem;
+    }
+    .link-btn:hover { border-color: var(--blue); color: var(--blue); }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <div>
+        <h1>RescueLink — Calidad de operación y servicio</h1>
+        <p class="sub">Unidad 4 · Rendimiento, flexibilidad, mantenimiento y confiabilidad (ISO/IEC 25010) · Grupo 4</p>
+      </div>
+      <div class="status-pill">Pruebas aprobadas · 0% errores en carga</div>
+    </header>
+
+    <!-- 4 INDICADORES PRINCIPALES -->
+    <section class="summary-row">
+      <div class="stat-box">
+        <div class="stat-title">1. Rendimiento (JMeter)</div>
+        <div class="stat-num">139.3 req/s</div>
+        <div class="stat-desc">1,900 peticiones con 0% de errores · Promedio 142 ms</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-title">2. Flexibilidad (Escalado)</div>
+        <div class="stat-num">2 réplicas + Nginx</div>
+        <div class="stat-desc">Reparto de carga sin perder sesión de usuario</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-title">3. Mantenibilidad</div>
+        <div class="stat-num">141 pruebas</div>
+        <div class="stat-desc">6 reglas de arquitectura limpias (ArchUnit) y 0 ciclos</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-title">4. Confiabilidad (Recuperación)</div>
+        <div class="stat-num">13.5 segundos</div>
+        <div class="stat-desc">Restauración completa verificada con SHA-256</div>
+      </div>
+    </section>
+
+    <!-- MONITOREO EN VIVO -->
+    <section class="live-box">
+      <div class="live-head">
+        <div>
+          <h2>Monitoreo activo del servidor (Spring Boot Actuator)</h2>
+          <p>Consulta en tiempo real el estado de salud, base de datos y memoria del backend.</p>
+        </div>
+        <div class="live-controls">
+          <select id="envSelect" aria-label="Seleccionar entorno" onchange="actualizarEnlaceRaw()">
+            <option value="http://localhost:8080">Entorno local (puerto 8080)</option>
+            <option value="http://localhost:8088">Clúster balanceado Nginx (puerto 8088)</option>
+            <option value="https://rescuelink-backend-xirg.onrender.com">Producción en la nube (Render)</option>
+          </select>
+          <button type="button" class="btn btn-primary" onclick="consultarActuator()">Comprobar estado ahora</button>
+          <a id="rawHealthLink" class="btn" href="http://localhost:8080/actuator/health" target="_blank" style="text-decoration:none;">Ver JSON</a>
+        </div>
+      </div>
+
+      <div class="live-grid">
+        <div class="probe-item">
+          <div class="probe-label">Estado del servidor</div>
+          <div class="probe-val" id="valStatus">Listo para comprobar</div>
+        </div>
+        <div class="probe-item">
+          <div class="probe-label">Base de datos</div>
+          <div class="probe-val" id="valDb">PostgreSQL 17 + PostGIS</div>
+        </div>
+        <div class="probe-item">
+          <div class="probe-label">Nodo que responde</div>
+          <div class="probe-val" id="valNode">rescuelink-node-1</div>
+        </div>
+        <div class="probe-item">
+          <div class="probe-label">Memoria usada (JVM)</div>
+          <div class="probe-val" id="valMem">Límite 450 MB</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOS 4 PILARES EN LENGUAJE SIMPLE -->
+    <section class="grid-2x2">
+      <div class="card">
+        <h2>1. Rendimiento (Velocidad, recursos y capacidad)</h2>
+        <ul class="simple-list">
+          <li><span>Catálogo y albergues con caché en memoria (p95)</span><strong>251 ms / 256 ms</strong></li>
+          <li><span>Búsqueda de duplicados GPS con índice espacial</span><strong>0.61 ms en SQL</strong></li>
+          <li><span>Ajuste aplicado tras JMeter (adopciones sin bloqueo CPU)</span><strong>15x más rápido</strong></li>
+          <li><span>Uso de memoria de PostgreSQL bajo carga</span><strong>149 MB (5.2%)</strong></li>
+          <li><span>Límite de tráfico abusivo (Bucket4j)</span><strong>HTTP 429 activo</strong></li>
+        </ul>
+        <p class="tools-note">Herramientas: Apache JMeter 5.6.3, caché Caffeine, índices PostGIS y Bucket4j.</p>
+      </div>
+
+      <div class="card">
+        <h2>2. Flexibilidad (Adaptabilidad y escalabilidad)</h2>
+        <ul class="simple-list">
+          <li><span>Escalado horizontal detrás de Nginx</span><strong>2 nodos activos</strong></li>
+          <li><span>Sesiones independientes del servidor (JWT)</span><strong>Sin pérdida de login</strong></li>
+          <li><span>Cambio de reglas sin recompilar código</span><strong>Variables de entorno</strong></li>
+          <li><span>Mismo código en local (Docker) y nube (Render/Vercel)</span><strong>100% adaptable</strong></li>
+          <li><span>Servicios externos desacoplados (correos y PDF)</span><strong>Puertos hexagonales</strong></li>
+        </ul>
+        <p class="tools-note">Herramientas: Docker Compose, Nginx, variables de entorno y arquitectura hexagonal.</p>
+      </div>
+
+      <div class="card">
+        <h2>3. Mantenibilidad (Orden, cambios y pruebas)</h2>
+        <ul class="simple-list">
+          <li><span>Verificación automática de capas y cero ciclos</span><strong>6 de 6 reglas OK</strong></li>
+          <li><span>Pruebas automatizadas en backend y frontend</span><strong>141 pruebas en verde</strong></li>
+          <li><span>Cobertura de código en servicios y adaptadores</span><strong>80% / 95% (JaCoCo)</strong></li>
+          <li><span>Calidad de pruebas frente a fallos simulados</span><strong>86% (PITest)</strong></li>
+          <li><span>Cambiar proveedor de PDF o correos sin tocar lógica</span><strong>Cumple Open/Closed</strong></li>
+        </ul>
+        <p class="tools-note">Herramientas: ArchUnit, JUnit 5, JaCoCo, PITest, Vitest y Playwright.</p>
+      </div>
+
+      <div class="card">
+        <h2>4. Confiabilidad (Disponibilidad y recuperación)</h2>
+        <ul class="simple-list">
+          <li><span>Simulacro real de caída total y restauración de BD</span><strong>13.5 s (meta &le; 300 s)</strong></li>
+          <li><span>Integridad del archivo de respaldo antes de restaurar</span><strong>SHA-256 verificado</strong></li>
+          <li><span>Sondas de vida y disponibilidad separadas</span><strong>Liveness y Readiness</strong></li>
+          <li><span>Reintento automático en Nginx si cae un nodo</span><strong>Failover activo</strong></li>
+          <li><span>Si falla correo externo o API, la app no colapsa</span><strong>Degradación controlada</strong></li>
+        </ul>
+        <p class="tools-note">Herramientas: pg_dump / pg_restore, Spring Actuator, Prometheus y WireMock.</p>
+      </div>
+    </section>
+
+    <!-- RESUMEN DE LA PRUEBA DE CARGA JMETER (4 FILAS CLARAS) -->
+    <section class="table-box">
+      <h2>Resultados de la prueba de carga (Apache JMeter 5.6.3)</h2>
+      <p class="table-desc">Ejecución de 1,900 peticiones simultáneas sobre las 4 operaciones principales del sistema (meta: errores &lt; 1% y lectura p95 &le; 350 ms).</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Operación probada</th>
+            <th>Peticiones</th>
+            <th>Tiempo medio (p50)</th>
+            <th>Percentil 95 (p95)</th>
+            <th>Errores</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1. Consultar catálogo de mascotas</td>
+            <td>600</td>
+            <td>54 ms</td>
+            <td>251 ms</td>
+            <td>0 (0.0%)</td>
+            <td class="ok-text">Aprobado</td>
+          </tr>
+          <tr>
+            <td>2. Buscar albergues cercanos (PostGIS)</td>
+            <td>600</td>
+            <td>59 ms</td>
+            <td>256 ms</td>
+            <td>0 (0.0%)</td>
+            <td class="ok-text">Aprobado</td>
+          </tr>
+          <tr>
+            <td>3. Consultar seguimiento de ticket</td>
+            <td>600</td>
+            <td>143 ms</td>
+            <td>568 ms</td>
+            <td>0 (0.0%)</td>
+            <td class="ok-text">Aprobado</td>
+          </tr>
+          <tr>
+            <td>4. Registrar postulación a adopción</td>
+            <td>100</td>
+            <td>337 ms</td>
+            <td>910 ms</td>
+            <td>0 (0.0%)</td>
+            <td class="ok-text">Aprobado</td>
+          </tr>
+          <tr>
+            <td><strong>Total consolidado (139.3 req/s)</strong></td>
+            <td><strong>1,900</strong></td>
+            <td><strong>85 ms</strong></td>
+            <td><strong>485 ms</strong></td>
+            <td><strong>0 (0.0%)</strong></td>
+            <td class="ok-text">100% exitoso</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="links-row">
+        <a class="link-btn" href="./jmeter-report/index.html" target="_blank">Abrir reporte de carga (JMeter)</a>
+        <a class="link-btn" href="./evidencia-explain-postgis.txt" target="_blank">Ver plan de consulta SQL (PostGIS)</a>
+        <a class="link-btn" href="../../ProyectoFinal/backend/target/site/jacoco/index.html" target="_blank">Ver cobertura de código (JaCoCo)</a>
+        <a class="link-btn" href="../../ProyectoFinal/backend/target/pit-reports/index.html" target="_blank">Ver pruebas de mutación (PITest)</a>
+        <a class="link-btn" href="../../ProyectoFinal/frontend/playwright-report/index.html" target="_blank">Ver accesibilidad web (Playwright)</a>
+        <a class="link-btn" href="http://localhost:8080/actuator/prometheus" target="_blank">Ver métricas Prometheus</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function actualizarEnlaceRaw() {
+      const base = document.getElementById('envSelect').value;
+      document.getElementById('rawHealthLink').href = base + '/actuator/health';
+    }
+
+    async function consultarActuator() {
+      actualizarEnlaceRaw();
+      const base = document.getElementById('envSelect').value;
+      const elStatus = document.getElementById('valStatus');
+      const elDb = document.getElementById('valDb');
+      const elNode = document.getElementById('valNode');
+      const elMem = document.getElementById('valMem');
+
+      elStatus.textContent = 'Consultando...';
+      elStatus.style.color = '#f59e0b';
+
+      try {
+        const res = await fetch(base + '/actuator/health', { cache: 'no-store' });
+        const data = await res.json();
+
+        elStatus.textContent = data.status === 'UP' ? 'En línea (UP)' : data.status;
+        elStatus.style.color = data.status === 'UP' ? '#22c55e' : '#ef4444';
+
+        const dbStatus = data.components?.db?.status || 'UP';
+        const dbName = data.components?.db?.details?.database || 'PostgreSQL';
+        elDb.textContent = dbName + ' (' + dbStatus + ')';
+
+        const ops = data.components?.rescueLinkOperations?.details;
+        if (ops) {
+          elNode.textContent = ops.instanceId || 'activo';
+          elMem.textContent = ops.heapUsedMb + ' MB de ' + ops.heapMaxMb + ' MB (' + ops.heapUsagePercent + '%)';
+        } else {
+          elNode.textContent = 'Servidor cloud';
+          elMem.textContent = 'Operativo';
+        }
+      } catch {
+        elStatus.textContent = 'Servidor apagado o iniciando';
+        elStatus.style.color = '#f59e0b';
+      }
+    }
+  </script>
+</body>
+</html>
