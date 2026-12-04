@@ -398,11 +398,18 @@
       const base = document.getElementById('envSelect').value;
       document.getElementById('rawHealthLink').href = base + '/actuator/health';
       document.getElementById('promLink').href = base + '/actuator/prometheus';
+      document.getElementById('valStatus').textContent = 'Listo para comprobar';
+      document.getElementById('valStatus').style.color = '#38bdf8';
+      document.getElementById('valDb').textContent = '—';
+      document.getElementById('valNode').textContent = '—';
+      document.getElementById('valMem').textContent = '—';
     }
 
     async function consultarActuator() {
-      actualizarEnlaceRaw();
       const base = document.getElementById('envSelect').value;
+      document.getElementById('rawHealthLink').href = base + '/actuator/health';
+      document.getElementById('promLink').href = base + '/actuator/prometheus';
+
       const elStatus = document.getElementById('valStatus');
       const elDb = document.getElementById('valDb');
       const elNode = document.getElementById('valNode');
@@ -410,6 +417,9 @@
 
       elStatus.textContent = 'Consultando...';
       elStatus.style.color = '#f59e0b';
+      elDb.textContent = 'Consultando...';
+      elNode.textContent = 'Consultando...';
+      elMem.textContent = 'Consultando...';
 
       try {
         const res = await fetch(base + '/actuator/health', { cache: 'no-store' });
@@ -433,6 +443,9 @@
       } catch {
         elStatus.textContent = 'Servidor apagado o iniciando';
         elStatus.style.color = '#f59e0b';
+        elDb.textContent = 'Sin conexión';
+        elNode.textContent = 'No disponible';
+        elMem.textContent = '—';
       }
     }
   </script>
