@@ -259,7 +259,7 @@
         </div>
         <div class="probe-item">
           <div class="probe-label">Base de datos</div>
-          <div class="probe-val" id="valDb">PostgreSQL 17 + PostGIS</div>
+          <div class="probe-val" id="valDb">PostgreSQL 17</div>
         </div>
         <div class="probe-item">
           <div class="probe-label">Nodo que responde</div>
@@ -278,12 +278,11 @@
         <h2>1. Rendimiento (Velocidad, recursos y capacidad)</h2>
         <ul class="simple-list">
           <li><span>Catálogo y albergues con caché en memoria (p95)</span><strong>251 ms / 256 ms</strong></li>
-          <li><span>Búsqueda de duplicados GPS con índice espacial</span><strong>0.61 ms en SQL</strong></li>
           <li><span>Ajuste aplicado tras JMeter (adopciones sin bloqueo CPU)</span><strong>15x más rápido</strong></li>
           <li><span>Uso de memoria de PostgreSQL bajo carga</span><strong>149 MB (5.2%)</strong></li>
           <li><span>Límite de tráfico abusivo (Bucket4j)</span><strong>HTTP 429 activo</strong></li>
         </ul>
-        <p class="tools-note">Herramientas: Apache JMeter 5.6.3, caché Caffeine, índices PostGIS y Bucket4j.</p>
+        <p class="tools-note">Herramientas: Apache JMeter 5.6.3, caché Caffeine y Bucket4j.</p>
       </div>
 
       <div class="card">
@@ -303,11 +302,10 @@
         <ul class="simple-list">
           <li><span>Verificación automática de capas y cero ciclos</span><strong>6 de 6 reglas OK</strong></li>
           <li><span>Pruebas automatizadas en backend y frontend</span><strong>141 pruebas en verde</strong></li>
-          <li><span>Cobertura de código en servicios y adaptadores</span><strong>80% / 95% (JaCoCo)</strong></li>
-          <li><span>Calidad de pruebas frente a fallos simulados</span><strong>86% (PITest)</strong></li>
+          <li><span>Separación modular por responsabilidades</span><strong>Capas desacopladas</strong></li>
           <li><span>Cambiar proveedor de PDF o correos sin tocar lógica</span><strong>Cumple Open/Closed</strong></li>
         </ul>
-        <p class="tools-note">Herramientas: ArchUnit, JUnit 5, JaCoCo, PITest, Vitest y Playwright.</p>
+        <p class="tools-note">Herramientas: ArchUnit, JUnit 5 y Vitest.</p>
       </div>
 
       <div class="card">
@@ -319,7 +317,7 @@
           <li><span>Reintento automático en Nginx si cae un nodo</span><strong>Failover activo</strong></li>
           <li><span>Si falla correo externo o API, la app no colapsa</span><strong>Degradación controlada</strong></li>
         </ul>
-        <p class="tools-note">Herramientas: pg_dump / pg_restore, Spring Actuator, Prometheus y WireMock.</p>
+        <p class="tools-note">Herramientas: pg_dump / pg_restore, Spring Boot Actuator y Nginx.</p>
       </div>
     </section>
 
@@ -348,7 +346,7 @@
             <td class="ok-text">Aprobado</td>
           </tr>
           <tr>
-            <td>2. Buscar albergues cercanos (PostGIS)</td>
+            <td>2. Buscar albergues cercanos</td>
             <td>600</td>
             <td>59 ms</td>
             <td>256 ms</td>
@@ -384,11 +382,6 @@
 
       <div class="links-row">
         <a class="link-btn" href="./jmeter-report/index.html" target="_blank">Abrir reporte de carga (JMeter)</a>
-        <a class="link-btn" href="./evidencia-explain-postgis.txt" target="_blank">Ver plan de consulta SQL (PostGIS)</a>
-        <a class="link-btn" href="../../ProyectoFinal/backend/target/site/jacoco/index.html" target="_blank">Ver cobertura de código (JaCoCo)</a>
-        <a class="link-btn" href="../../ProyectoFinal/backend/target/pit-reports/index.html" target="_blank">Ver pruebas de mutación (PITest)</a>
-        <a class="link-btn" href="../../ProyectoFinal/frontend/playwright-report/index.html" target="_blank">Ver accesibilidad web (Playwright)</a>
-        <a id="promLink" class="link-btn" href="https://rescuelink-backend-xirg.onrender.com/actuator/prometheus" target="_blank">Ver métricas Prometheus</a>
       </div>
     </section>
   </div>
@@ -397,7 +390,6 @@
     function actualizarEnlaceRaw() {
       const base = document.getElementById('envSelect').value;
       document.getElementById('rawHealthLink').href = base + '/actuator/health';
-      document.getElementById('promLink').href = base + '/actuator/prometheus';
       document.getElementById('valStatus').textContent = 'Listo para comprobar';
       document.getElementById('valStatus').style.color = '#38bdf8';
       document.getElementById('valDb').textContent = '—';
@@ -408,7 +400,6 @@
     async function consultarActuator() {
       const base = document.getElementById('envSelect').value;
       document.getElementById('rawHealthLink').href = base + '/actuator/health';
-      document.getElementById('promLink').href = base + '/actuator/prometheus';
 
       const elStatus = document.getElementById('valStatus');
       const elDb = document.getElementById('valDb');
